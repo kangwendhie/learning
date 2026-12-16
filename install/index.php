@@ -143,6 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step > 0) {
                     'primary_color' => '#4f46e5',
                     'timezone' => 'Asia/Jakarta',
                     'max_upload_mb' => '20',
+                    'schema_version' => '2', // samakan dengan SCHEMA_VERSION di app/migrations.php
                     'footer_text' => '© ' . date('Y') . ' ' . ($site['institution_name'] ?: $site['site_name']),
                 ];
                 $st = $pdo->prepare('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');

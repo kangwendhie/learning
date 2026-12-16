@@ -68,7 +68,7 @@
         });
         if (open.dataset.action) { var f = m.querySelector('form'); if (f) f.action = open.dataset.action; }
         m.showModal();
-        var first = m.querySelector('input:not([type=hidden]),textarea,select');
+        var first = m.querySelector('input:not([type=hidden]):not([readonly]),textarea,select');
         if (first) setTimeout(function () { first.focus(); }, 50);
       }
     }
@@ -279,4 +279,26 @@
       r.readAsDataURL(input.files[0]);
     });
   });
+
+  /* ---------- Pilih semua & aksi massal ---------- */
+  function syncBulk() {
+    $$('[data-bulk]').forEach(function (f) {
+      var n = $$('input[form="' + f.id + '"]:checked').length;
+      $$('[data-bulk-btn]', f).forEach(function (b) { b.disabled = n === 0; });
+      var c = $('[data-bulk-count]', f);
+      if (c) c.textContent = n ? n + ' dipilih' : 'Pilih pendaftaran untuk aksi massal';
+    });
+  }
+  doc.addEventListener('change', function (e) {
+    var all = e.target.closest('[data-check-all]');
+    if (all) {
+      $$('input[type=checkbox][name="' + all.getAttribute('data-check-all') + '"]').forEach(function (c) { c.checked = all.checked; });
+    }
+    if (all || (e.target.type === 'checkbox' && e.target.getAttribute('form'))) syncBulk();
+  });
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-confirm-bulk]');
+    if (b && !window.confirm(b.getAttribute('data-confirm-bulk'))) e.preventDefault();
+  });
+  syncBulk();
 })();

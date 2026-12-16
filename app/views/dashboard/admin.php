@@ -8,6 +8,12 @@
     <a href="<?= e(url('/courses/create')) ?>" class="btn btn-primary"><?= icon('plus') ?> Buat Kelas</a>
   </div>
 </div>
+<?php if ($stats['pending'] > 0): ?>
+<div class="alert alert-warning items-center"><?= icon('user-check') ?>
+  <div style="flex:1"><strong><?= (int) $stats['pending'] ?> pendaftaran <?= e(strtolower(term('student'))) ?> baru</strong> menunggu verifikasi Anda.</div>
+  <a href="<?= e(url('/admin/registrations')) ?>" class="btn btn-sm btn-primary">Verifikasi sekarang <?= icon('arrow-right') ?></a>
+</div>
+<?php endif; ?>
 
 <div class="grid grid-4 stats-grid mb-4">
   <div class="card stat"><div class="stat-icon"><?= icon('users') ?></div><div><div class="stat-value"><?= number_format($stats['users'], 0, ',', '.') ?></div><div class="stat-label">Total pengguna</div></div></div>

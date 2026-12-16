@@ -42,7 +42,7 @@ melaporkan ada yang kurang. Jika `fileinfo` belum ada, pasang dari daftar terseb
 1. Buka menu **Files**, masuk ke folder situs (`/www/wwwroot/domain-anda`).
 2. **Hapus** file bawaan aaPanel di folder itu (`index.html`, `404.html`), tetapi jangan hapus
    `.user.ini` jika ada.
-3. Klik **Upload**, pilih `edunusa-lms-v1.0.0.zip`.
+3. Klik **Upload**, pilih `edunusa-lms-v1.1.0.zip`.
 4. Klik kanan file zip → **Unzip**, dan ekstrak ke folder yang sama.
    Pastikan `index.php`, `.htaccess`, `app/`, `install/`, dll. berada **langsung** di folder
    situs, bukan di dalam subfolder.
@@ -129,6 +129,22 @@ Agar guru dapat mengunggah materi (PDF, PPT, video kecil) dan siswa dapat mengum
    impor dan bisa dibuka di Excel. Kolom: `nama;email;peran;password;nis_nim` (pemisah titik koma atau koma).
 4. Buat akun guru/dosen, lalu guru membuat kelas dan membagikan **kode kelas** ke siswa.
 
+### Verifikasi pendaftaran siswa baru
+
+Siswa/mahasiswa yang mendaftar sendiri dari halaman login **tidak bisa langsung masuk**.
+Pendaftarannya harus disetujui administrator terlebih dahulu:
+
+1. Siswa mengisi formulir daftar: nama, **NIS/NIM**, **kelas/program studi**, email, dan no. HP (opsional).
+2. Admin mendapat notifikasi, dan angka pada menu **Pendaftaran Baru** bertambah.
+   Dashboard admin juga menampilkan pengingat.
+3. Admin mencocokkan data dengan data resmi sekolah/kampus, lalu klik **Setujui** atau **Tolak**
+   (dengan alasan). Bisa juga mencentang beberapa pendaftar sekaligus untuk aksi massal.
+4. Siswa yang disetujui bisa langsung masuk dan mendapat notifikasi selamat datang. Siswa yang ditolak
+   melihat alasan penolakan saat mencoba masuk dan boleh mendaftar ulang dengan data yang benar.
+
+Akun yang dibuat admin secara manual atau lewat impor CSV langsung aktif tanpa verifikasi.
+Untuk menutup pendaftaran mandiri sepenuhnya, matikan **Izinkan pendaftaran mandiri** di Pengaturan.
+
 ---
 
 ## 7. Pemecahan masalah
@@ -166,6 +182,8 @@ location ^~ /uploads/ {
 - **Backup**: aaPanel → **Cron** → tambahkan *Backup Site* dan *Backup Database* (harian).
   Data penting ada di database serta folder `storage/uploads/` dan `uploads/`.
 - **Pembaruan**: timpa semua file **kecuali** `config/config.php`, `storage/`, dan `uploads/`.
+  Struktur database diperbarui otomatis saat halaman pertama dibuka setelah pembaruan
+  (tidak perlu menjalankan installer lagi). Backup database terlebih dahulu.
 
 ---
 
@@ -178,6 +196,7 @@ Jika memilih memasang data demo:
 | Guru/Dosen | guru@demo.test | guru12345 |
 | Siswa/Mahasiswa | siswa@demo.test (NIS 2024001) | siswa12345 |
 | Siswa/Mahasiswa | siswa2@demo.test, siswa3@demo.test | siswa12345 |
+| Pendaftar (menunggu verifikasi) | putri@demo.test, fajar@demo.test | siswa12345 |
 
 Kode kelas demo: **MTK10X** (Matematika) dan **WEB101** (Pemrograman Web, kelas terbuka).
 Hapus atau nonaktifkan akun demo sebelum dipakai sungguhan.

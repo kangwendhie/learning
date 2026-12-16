@@ -599,3 +599,20 @@ dialog.modal[open] { animation: modal-in .2s ease; }
   .sidebar, .topbar, .tabs, .page-actions, .btn, .footer { display: none !important; }
   .main { margin: 0; }
 }
+
+/* ---------- Pendaftaran & verifikasi ---------- */
+.done-badge { width: 72px; height: 72px; margin: 0 auto 1.25rem; border-radius: 22px; display: grid; place-items: center; color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, var(--surface)); }
+.done-badge .icon { width: 34px; height: 34px; }
+.steps-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .25rem; }
+.steps-list li { display: flex; gap: .9rem; align-items: flex-start; padding: .7rem .9rem; border-radius: 12px; color: var(--muted); }
+.steps-list li > span { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); }
+.steps-list li > span .icon { width: 16px; height: 16px; }
+.steps-list li strong { display: block; color: var(--text); font-size: .93rem; }
+.steps-list li small { font-size: .82rem; }
+.steps-list li.done > span { background: var(--success); border-color: var(--success); color: #fff; }
+.steps-list li.current { background: color-mix(in srgb, var(--primary) 7%, var(--surface)); }
+.steps-list li.current > span { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent); }
+.bulk-bar { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; padding: .75rem 1.35rem; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.bulk-bar .count { font-size: .85rem; color: var(--muted); margin-right: auto; }
+.reg-note { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; padding: .15rem .55rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+.table td .check, .table th .check { margin: 0; }

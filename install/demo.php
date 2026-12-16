@@ -19,6 +19,9 @@ function install_demo_data(PDO $pdo)
     $s1 = $ins('users', ['name' => 'Ani Lestari', 'email' => 'siswa@demo.test', 'password' => password_hash('siswa12345', PASSWORD_DEFAULT), 'role' => 'student', 'identity_number' => '2024001', 'is_active' => 1, 'created_at' => $dt(-20 * $day)]);
     $s2 = $ins('users', ['name' => 'Rizky Pratama', 'email' => 'siswa2@demo.test', 'password' => password_hash('siswa12345', PASSWORD_DEFAULT), 'role' => 'student', 'identity_number' => '2024002', 'is_active' => 1, 'created_at' => $dt(-19 * $day)]);
     $s3 = $ins('users', ['name' => 'Dewi Kartika', 'email' => 'siswa3@demo.test', 'password' => password_hash('siswa12345', PASSWORD_DEFAULT), 'role' => 'student', 'identity_number' => '2024003', 'is_active' => 1, 'created_at' => $dt(-18 * $day)]);
+    // Pendaftaran mandiri yang menunggu verifikasi admin
+    $ins('users', ['name' => 'Putri Ayu Ningsih', 'email' => 'putri@demo.test', 'password' => password_hash('siswa12345', PASSWORD_DEFAULT), 'role' => 'student', 'identity_number' => '2024015', 'phone' => '081234567890', 'registration_note' => 'X IPA 2', 'is_active' => 1, 'approval_status' => 'pending', 'created_at' => $dt(-5 * 3600)]);
+    $ins('users', ['name' => 'Fajar Nugroho', 'email' => 'fajar@demo.test', 'password' => password_hash('siswa12345', PASSWORD_DEFAULT), 'role' => 'student', 'identity_number' => '2024021', 'registration_note' => 'X IPS 1', 'is_active' => 1, 'approval_status' => 'pending', 'created_at' => $dt(-50 * 60)]);
 
     // Kategori
     $catMath = $ins('categories', ['name' => 'Matematika', 'color' => '#4f46e5', 'created_at' => $dt(-30 * $day)]);

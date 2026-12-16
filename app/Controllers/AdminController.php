@@ -12,7 +12,7 @@ class AdminController
     {
         $q = input('q');
         $role = input('role');
-        $where = ['1=1'];
+        $where = ["approval_status = 'approved'"];
         $params = [];
         if ($q !== '') {
             $where[] = '(name LIKE ? OR email LIKE ? OR identity_number LIKE ?)';
@@ -27,7 +27,7 @@ class AdminController
         $p = paginate($total, 20);
         $users = db_all("SELECT * FROM users WHERE $w ORDER BY created_at DESC, id DESC LIMIT " . (int) $p['offset'] . ', ' . (int) $p['per'], $params);
         $counts = [];
-        foreach (db_all('SELECT role, COUNT(*) n FROM users GROUP BY role') as $r) {
+        foreach (db_all("SELECT role, COUNT(*) n FROM users WHERE approval_status = 'approved' GROUP BY role") as $r) {
             $counts[$r['role']] = (int) $r['n'];
         }
         view('admin/users', ['title' => 'Pengguna', 'users' => $users, 'p' => $p, 'q' => $q, 'role' => $role, 'counts' => $counts, 'total' => array_sum($counts)]);
@@ -237,6 +237,122 @@ class AdminController
             flash('warning', count($skip) . ' dilewati: ' . implode(', ', array_slice($skip, 0, 8)) . (count($skip) > 8 ? '…' : ''));
         }
         redirect('/admin/users');
+    }
+
+    // ---------------- Verifikasi pendaftaran ----------------
+    public function registrations()
+    {
+        $status = input('status') === 'rejected' ? 'rejected' : 'pending';
+        $q = input('q');
+        $where = 'u.approval_status = ?';
+        $params = [$status];
+        if ($q !== '') {
+            $where .= ' AND (u.name LIKE ? OR u.email LIKE ? OR u.identity_number LIKE ? OR u.registration_note LIKE ?)';
+            array_push($params, "%$q%", "%$q%", "%$q%", "%$q%");
+        }
+        $total = (int) db_val("SELECT COUNT(*) FROM users u WHERE $where", $params);
+        $p = paginate($total, 30);
+        $rows = db_all(
+            "SELECT u.*, r.name AS reviewer_name FROM users u LEFT JOIN users r ON r.id = u.reviewed_by
+             WHERE $where ORDER BY u.created_at " . ($status === 'pending' ? 'ASC' : 'DESC') . ', u.id LIMIT ' . (int) $p['offset'] . ', ' . (int) $p['per'],
+            $params
+        );
+        $counts = ['pending' => 0, 'rejected' => 0];
+        foreach (db_all("SELECT approval_status s, COUNT(*) n FROM users WHERE approval_status IN ('pending','rejected') GROUP BY approval_status") as $r) {
+            $counts[$r['s']] = (int) $r['n'];
+        }
+        view('admin/registrations', [
+            'title' => 'Verifikasi Pendaftaran', 'rows' => $rows, 'p' => $p, 'q' => $q,
+            'status' => $status, 'counts' => $counts,
+        ]);
+    }
+
+    /** Ambil id pendaftaran valid (bukan akun yang sudah aktif). */
+    private function registrationIds($ids)
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) $ids))));
+        if (!$ids) {
+            return [];
+        }
+        $in = db_in($ids);
+        return array_map('intval', array_column(db_all("SELECT id FROM users WHERE id IN ($in) AND approval_status IN ('pending','rejected')", $ids), 'id'));
+    }
+
+    private function approve(array $ids)
+    {
+        foreach ($ids as $id) {
+            db_update('users', [
+                'approval_status' => 'approved', 'is_active' => 1, 'reject_reason' => null,
+                'reviewed_by' => uid(), 'reviewed_at' => now(), 'updated_at' => now(),
+            ], 'id = ?', [$id]);
+        }
+        notify($ids, 'Akun Anda telah diverifikasi administrator. Selamat datang dan selamat belajar!', '/', 'check-circle');
+        return count($ids);
+    }
+
+    private function reject(array $ids, $reason)
+    {
+        $reason = mb_substr(trim((string) $reason), 0, 255);
+        foreach ($ids as $id) {
+            db_update('users', [
+                'approval_status' => 'rejected', 'reject_reason' => $reason !== '' ? $reason : null,
+                'reviewed_by' => uid(), 'reviewed_at' => now(), 'updated_at' => now(),
+            ], 'id = ?', [$id]);
+        }
+        return count($ids);
+    }
+
+    private function deleteRegistrations(array $ids)
+    {
+        if (!$ids) {
+            return 0;
+        }
+        // Hanya pendaftaran yang ditolak yang boleh dihapus dari sini
+        return db_query('DELETE FROM users WHERE id IN (' . db_in($ids) . ") AND approval_status = 'rejected'", $ids)->rowCount();
+    }
+
+    public function registrationApprove($id)
+    {
+        $n = $this->approve($this->registrationIds([$id]));
+        flash($n ? 'success' : 'error', $n ? 'Pendaftaran disetujui. Akun kini dapat digunakan.' : 'Pendaftaran tidak ditemukan.');
+        back('/admin/registrations');
+    }
+
+    public function registrationReject($id)
+    {
+        $n = $this->reject($this->registrationIds([$id]), input('reason'));
+        flash($n ? 'success' : 'error', $n ? 'Pendaftaran ditolak.' : 'Pendaftaran tidak ditemukan.');
+        back('/admin/registrations');
+    }
+
+    public function registrationDelete($id)
+    {
+        $n = $this->deleteRegistrations($this->registrationIds([$id]));
+        flash($n ? 'success' : 'error', $n ? 'Data pendaftaran dihapus.' : 'Hanya pendaftaran yang ditolak yang dapat dihapus.');
+        back('/admin/registrations?status=rejected');
+    }
+
+    public function registrationBulk()
+    {
+        $ids = $this->registrationIds($_POST['ids'] ?? []);
+        if (!$ids) {
+            flash('warning', 'Pilih minimal satu pendaftaran terlebih dahulu.');
+            back('/admin/registrations');
+        }
+        switch (input('do')) {
+            case 'approve':
+                flash('success', $this->approve($ids) . ' pendaftaran disetujui.');
+                break;
+            case 'reject':
+                flash('success', $this->reject($ids, input('reason')) . ' pendaftaran ditolak.');
+                break;
+            case 'delete':
+                flash('success', $this->deleteRegistrations($ids) . ' data pendaftaran dihapus.');
+                break;
+            default:
+                flash('error', 'Aksi tidak dikenal.');
+        }
+        back('/admin/registrations');
     }
 
     // ---------------- Kategori ----------------

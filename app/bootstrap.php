@@ -7,10 +7,11 @@ if (version_compare(PHP_VERSION, '7.4.0', '<')) {
     exit('Aplikasi ini membutuhkan PHP 7.4 atau lebih baru. Versi saat ini: ' . PHP_VERSION);
 }
 
-define('APP_VERSION', '1.0.0');
+define('APP_VERSION', '1.1.0');
 
 require BASE_PATH . '/app/helpers.php';
 require BASE_PATH . '/app/Router.php';
+require BASE_PATH . '/app/migrations.php';
 
 spl_autoload_register(function ($class) {
     $file = BASE_PATH . '/app/Controllers/' . basename(str_replace('\\', '/', $class)) . '.php';
@@ -58,6 +59,9 @@ set_exception_handler(function ($ex) {
         echo 'Terjadi kesalahan pada server.';
     }
 });
+
+// Perbarui struktur database bila aplikasi baru diperbarui
+run_migrations();
 
 // Zona waktu
 try {

@@ -54,6 +54,7 @@ if (is_path('/courses/create')) { $courseNavActive = true; }
 
       <?php if (is_admin()): ?>
         <div class="nav-label">Administrasi</div>
+        <?= $nav('/admin/registrations', 'user-check', 'Pendaftaran Baru', null, pending_registrations_count()) ?>
         <?= $nav('/admin/users', 'users', 'Pengguna') ?>
         <?= $nav('/admin/categories', 'tag', 'Kategori') ?>
         <?= $nav('/admin/settings', 'settings', 'Pengaturan') ?>
