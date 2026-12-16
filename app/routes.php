@@ -7,6 +7,7 @@ $router->get('/login', ['AuthController', 'loginForm']);
 $router->post('/login', ['AuthController', 'login']);
 $router->get('/register', ['AuthController', 'registerForm']);
 $router->post('/register', ['AuthController', 'register']);
+$router->get('/register/done', ['AuthController', 'registerDone']);
 $router->post('/logout', ['AuthController', 'logout']);
 
 // Dashboard & umum
@@ -107,6 +108,11 @@ $router->get('/admin/users/{id}/edit', ['AdminController', 'userEdit']);
 $router->post('/admin/users/{id}/update', ['AdminController', 'userUpdate']);
 $router->post('/admin/users/{id}/delete', ['AdminController', 'userDelete']);
 $router->post('/admin/users/{id}/toggle', ['AdminController', 'userToggle']);
+$router->get('/admin/registrations', ['AdminController', 'registrations']);
+$router->post('/admin/registrations/bulk', ['AdminController', 'registrationBulk']);
+$router->post('/admin/registrations/{id}/approve', ['AdminController', 'registrationApprove']);
+$router->post('/admin/registrations/{id}/reject', ['AdminController', 'registrationReject']);
+$router->post('/admin/registrations/{id}/delete', ['AdminController', 'registrationDelete']);
 $router->get('/admin/categories', ['AdminController', 'categories']);
 $router->post('/admin/categories', ['AdminController', 'categoryStore']);
 $router->post('/admin/categories/{id}/update', ['AdminController', 'categoryUpdate']);

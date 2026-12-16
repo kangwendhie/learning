@@ -20,16 +20,17 @@ class DashboardController
     private function admin()
     {
         $stats = [
-            'users' => (int) db_val('SELECT COUNT(*) FROM users'),
-            'students' => (int) db_val("SELECT COUNT(*) FROM users WHERE role = 'student'"),
-            'teachers' => (int) db_val("SELECT COUNT(*) FROM users WHERE role = 'teacher'"),
+            'users' => (int) db_val("SELECT COUNT(*) FROM users WHERE approval_status = 'approved'"),
+            'students' => (int) db_val("SELECT COUNT(*) FROM users WHERE role = 'student' AND approval_status = 'approved'"),
+            'teachers' => (int) db_val("SELECT COUNT(*) FROM users WHERE role = 'teacher' AND approval_status = 'approved'"),
+            'pending' => pending_registrations_count(),
             'courses' => (int) db_val('SELECT COUNT(*) FROM courses'),
             'enrollments' => (int) db_val('SELECT COUNT(*) FROM enrollments'),
             'submissions' => (int) db_val('SELECT COUNT(*) FROM submissions'),
             'attempts' => (int) db_val('SELECT COUNT(*) FROM quiz_attempts WHERE finished_at IS NOT NULL'),
             'lessons' => (int) db_val('SELECT COUNT(*) FROM lessons'),
         ];
-        $recentUsers = db_all('SELECT * FROM users ORDER BY created_at DESC LIMIT 6');
+        $recentUsers = db_all("SELECT * FROM users WHERE approval_status = 'approved' ORDER BY created_at DESC LIMIT 6");
         $recentCourses = CourseController::fetch('1=1', [], 'c.created_at DESC', 6);
         // Aktivitas 7 hari terakhir (pengumpulan tugas + kuis selesai)
         $activity = [];

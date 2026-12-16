@@ -7,6 +7,7 @@ atau aaPanel (Apache + MySQL) lalu dipasang lewat installer berbasis web.
 ## Fitur
 
 **Siswa/Mahasiswa**
+- Daftar mandiri dengan NIS/NIM dan kelas, lalu akun aktif setelah diverifikasi admin
 - Dashboard: sapaan, statistik, kelas dengan progres, tenggat terdekat, pengumuman terbaru
 - Gabung kelas dengan kode atau lewat katalog kelas terbuka
 - Materi berupa teks (editor kaya), video (YouTube/Vimeo/tautan), file (PDF dan lain-lain), dan tautan
@@ -26,6 +27,8 @@ atau aaPanel (Apache + MySQL) lalu dipasang lewat installer berbasis web.
 
 **Administrator**
 - Dashboard statistik dan grafik aktivitas 7 hari
+- **Verifikasi pendaftaran**: siswa yang mendaftar sendiri baru bisa masuk setelah disetujui admin
+  (setujui/tolak dengan alasan, aksi massal, notifikasi ke admin dan siswa)
 - Kelola pengguna (tambah, ubah, nonaktifkan, hapus) dan impor massal dari CSV
 - Kategori kelas
 - Pengaturan: nama institusi, logo, warna tema, zona waktu, istilah peran
@@ -33,7 +36,7 @@ atau aaPanel (Apache + MySQL) lalu dipasang lewat installer berbasis web.
 
 **Tampilan dan keamanan**
 - Desain modern dan responsif (desktop/tablet/HP) dengan mode gelap
-- CSRF token, password hash (bcrypt), batas percobaan login, sanitasi HTML editor
+- CSRF token, password hash (bcrypt), batas percobaan login dan pendaftaran, sanitasi HTML editor
 - File materi dan tugas disimpan privat (tidak bisa diakses langsung lewat URL), unduhan dicek hak aksesnya
 - Validasi tipe file unggahan; folder unggahan publik tidak dapat menjalankan PHP
 
@@ -60,6 +63,17 @@ Panduan lengkap untuk aaPanel ada di **[PANDUAN-INSTALASI.md](PANDUAN-INSTALASI.
 | Siswa/Mahasiswa | siswa@demo.test | siswa12345 |
 
 Akun administrator dibuat sendiri saat instalasi. Siswa juga bisa login memakai NIS/NIM.
+
+## Pembaruan dari versi lama
+
+Timpa semua file kecuali `config/config.php`, `storage/`, dan `uploads/`. Struktur database
+diperbarui otomatis saat halaman pertama dibuka (lihat `app/migrations.php`).
+
+## Riwayat versi
+
+- **1.1.0** – Pendaftaran siswa baru wajib diverifikasi administrator (menu *Pendaftaran Baru*),
+  NIS/NIM dan kelas/prodi wajib saat mendaftar, batas 5 pendaftaran per jam per IP, migrasi database otomatis.
+- **1.0.0** – Rilis pertama.
 
 ## Struktur folder
 

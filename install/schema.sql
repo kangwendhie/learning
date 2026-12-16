@@ -15,12 +15,18 @@ CREATE TABLE IF NOT EXISTS `users` (
   `bio` TEXT NULL,
   `avatar` VARCHAR(255) NULL,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `approval_status` VARCHAR(10) NOT NULL DEFAULT 'approved',
+  `registration_note` VARCHAR(255) NULL,
+  `reviewed_by` INT UNSIGNED NULL,
+  `reviewed_at` DATETIME NULL,
+  `reject_reason` VARCHAR(255) NULL,
   `last_login_at` DATETIME NULL,
   `created_at` DATETIME NOT NULL,
   `updated_at` DATETIME NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_email` (`email`),
-  KEY `idx_users_role` (`role`)
+  KEY `idx_users_role` (`role`),
+  KEY `idx_users_approval` (`approval_status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `settings` (

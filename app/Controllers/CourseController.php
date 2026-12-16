@@ -141,7 +141,7 @@ class CourseController
             'title' => $title,
             'course' => $course,
             'categories' => db_all('SELECT * FROM categories ORDER BY name'),
-            'teachers' => is_admin() ? db_all("SELECT id, name FROM users WHERE role IN ('teacher','admin') AND is_active = 1 ORDER BY name") : [],
+            'teachers' => is_admin() ? db_all("SELECT id, name FROM users WHERE role IN ('teacher','admin') AND is_active = 1 AND approval_status = 'approved' ORDER BY name") : [],
         ];
     }
 
@@ -325,7 +325,7 @@ class CourseController
         $added = 0;
         $missing = [];
         foreach (array_unique($tokens) as $t) {
-            $u = db_one('SELECT id, role FROM users WHERE (email = ? OR identity_number = ?) AND is_active = 1', [mb_strtolower($t), $t]);
+            $u = db_one("SELECT id, role FROM users WHERE (email = ? OR identity_number = ?) AND is_active = 1 AND approval_status = 'approved'", [mb_strtolower($t), $t]);
             if (!$u || $u['role'] !== 'student') {
                 $missing[] = $t;
                 continue;

@@ -23,6 +23,7 @@
             <div class="form-group"><label class="form-label">Sebutan pengajar</label><input class="form-control" name="label_teacher" value="<?= e($v('label_teacher', 'Guru/Dosen')) ?>"></div>
           </div>
           <label class="switch"><input type="checkbox" name="allow_registration" value="1"<?= $v('allow_registration', '1') === '1' ? ' checked' : '' ?>> Izinkan pendaftaran mandiri peserta</label>
+          <div class="form-help">Setiap pendaftaran baru harus disetujui administrator di menu <a href="<?= e(url('/admin/registrations')) ?>">Pendaftaran Baru</a> sebelum akun dapat digunakan.</div>
         </div>
       </div>
       <div class="card">
